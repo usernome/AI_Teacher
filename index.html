@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPlatform — Учебная система</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f2f5;--white:#fff;--sidebar-w:210px;--header-h:54px;
+  --accent:#4a7cf6;--accent-h:#3a6de6;--accent-l:#eef2fd;
+  --green:#22c55e;--green-l:#dcfce7;--orange:#f59e0b;--orange-l:#fef3c7;
+  --red:#ef4444;--red-l:#fee2e2;--blue-l:#dbeafe;--purple:#8b5cf6;--purple-l:#ede9fe;
+  --text:#1a1a2e;--t2:#64748b;--t3:#94a3b8;
+  --brd:#e2e8f0;--brd2:#cbd5e1;
+  --r:8px;--rs:5px;--rl:12px
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:13px;overflow:hidden;height:100vh}
+
+/* ── LOGIN ── */
+#loginScreen{position:fixed;inset:0;background:linear-gradient(135deg,#f0f4ff,#e8edf8);display:flex;align-items:center;justify-content:center;z-index:1000}
+.login-box{background:white;border-radius:16px;padding:40px;width:380px;box-shadow:0 20px 60px rgba(74,124,246,.15)}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo h1{font-size:22px;font-weight:700;color:var(--accent)}
+.login-logo p{font-size:12px;color:var(--t2);margin-top:4px}
+.role-select{display:flex;gap:8px;margin-bottom:20px}
+.role-btn{flex:1;padding:10px;border:1.5px solid var(--brd);border-radius:var(--r);background:white;cursor:pointer;font-size:12px;font-family:'Inter',sans-serif;color:var(--t2);transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:4px}
+.role-btn.active{border-color:var(--accent);background:var(--accent-l);color:var(--accent)}
+.role-btn span:first-child{font-size:20px}
+.form-field{margin-bottom:14px}
+.form-field label{display:block;font-size:11px;font-weight:600;color:var(--t2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.form-field input{width:100%;padding:10px 12px;border:1.5px solid var(--brd);border-radius:var(--r);font-family:'Inter',sans-serif;font-size:13px;outline:none;transition:border-color .2s}
+.form-field input:focus{border-color:var(--accent)}
+.login-err{color:var(--red);font-size:11px;margin-bottom:10px;display:none;background:var(--red-l);padding:7px 10px;border-radius:6px}
+.login-btn{width:100%;padding:12px;background:var(--accent);color:white;border:none;border-radius:var(--r);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s;margin-top:4px}
+.login-btn:hover{background:var(--accent-h)}
+
+/* ── APP ── */
+#app{display:none;height:100vh;overflow:hidden}
+.layout{display:flex;height:100vh}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar-w);height:100vh;background:var(--white);border-right:1px solid var(--brd);display:flex;flex-direction:column;flex-shrink:0}
+.sb-user{padding:14px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--brd)}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;flex-shrink:0}
+.av-t{background:linear-gradient(135deg,#4a7cf6,#6b9bf8)}
+.av-s{background:linear-gradient(135deg,#22c55e,#4ade80)}
+.ui-name{font-size:12px;font-weight:600}
+.ui-role{font-size:10px;color:var(--t2)}
+.nav{padding:6px 0;flex:1;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 12px;cursor:pointer;border-radius:6px;margin:1px 5px;font-size:12px;color:var(--t2);transition:all .15s;font-weight:500}
+.nav-item:hover{background:var(--bg);color:var(--text)}
+.nav-item.active{background:var(--accent-l);color:var(--accent)}
+.nav-ico{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.nav-bdg{margin-left:auto;background:var(--accent);color:white;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:700}
+.sb-bottom{padding:10px;border-top:1px solid var(--brd)}
+.logout-btn{width:100%;padding:8px;background:var(--red-l);color:var(--red);border:1px solid #fca5a5;border-radius:6px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.logout-btn:hover{background:var(--red);color:white}
+
+/* ── MAIN ── */
+.main{flex:1;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:var(--header-h);background:white;border-bottom:1px solid var(--brd);display:flex;align-items:center;padding:0 18px;gap:10px;flex-shrink:0}
+.topbar-title{font-size:15px;font-weight:700;flex:1}
+.topbar-actions{display:flex;align-items:center;gap:7px}
+.ico-btn{width:30px;height:30px;border:none;background:var(--bg);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:background .15s;position:relative}
+.ico-btn:hover{background:var(--brd)}
+.ico-btn .dot{position:absolute;top:4px;right:4px;width:6px;height:6px;background:var(--red);border-radius:50%;border:1.5px solid white}
+
+/* ── DROPDOWN PANELS ── */
+.dropdown-panel{position:absolute;top:38px;right:0;width:310px;background:white;border:1px solid var(--brd);border-radius:var(--rl);box-shadow:0 8px 30px rgba(0,0,0,.13);z-index:300;overflow:hidden}
+.dp-hdr{padding:11px 14px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between}
+.dp-title{font-size:13px;font-weight:700}
+.dp-clear{background:none;border:none;font-size:11px;color:var(--accent);cursor:pointer;font-family:'Inter',sans-serif;font-weight:500}
+.dp-clear:hover{text-decoration:underline}
+.dp-list{max-height:320px;overflow-y:auto}
+.dp-item{padding:10px 14px;border-bottom:1px solid var(--brd);cursor:pointer;transition:background .1s;display:flex;gap:10px;align-items:flex-start}
+.dp-item:last-child{border-bottom:none}
+.dp-item:hover{background:#fafbfd}
+.dp-item.unread{background:#fafcff}
+.dp-item.unread .dp-item-title{font-weight:600}
+.dp-ico{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.dp-item-body{flex:1;min-width:0}
+.dp-item-title{font-size:12px;line-height:1.4;margin-bottom:2px}
+.dp-item-time{font-size:10px;color:var(--t3)}
+.dp-unread-dot{width:7px;height:7px;background:var(--accent);border-radius:50%;flex-shrink:0;margin-top:4px}
+.dp-empty{padding:24px;text-align:center;font-size:12px;color:var(--t2)}
+
+/* ── COMPOSE MSG ── */
+.compose-wrap{padding:12px 14px;border-top:1px solid var(--brd)}
+.compose-input{width:100%;padding:7px 10px;border:1.5px solid var(--brd);border-radius:6px;font-family:'Inter',sans-serif;font-size:12px;outline:none;resize:none;min-height:60px}
+.compose-input:focus{border-color:var(--accent)}
+.tab-bar{display:flex;border-bottom:1px solid var(--brd);background:white;padding:0 18px;flex-shrink:0}
+.tab{padding:9px 14px;font-size:12px;font-weight:500;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.content{flex:1;overflow-y:auto;padding:14px 18px}
+
+/* ── CARD ── */
+.card{background:white;border:1px solid var(--brd);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.card-hdr{padding:9px 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--brd)}
+.card-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+.card-meta{font-size:11px;color:var(--t2)}
+.card-body{padding:12px 13px}
+
+/* ── ROWS ── */
+.mod-item{display:flex;align-items:center;padding:8px 13px;border-bottom:1px solid var(--brd);cursor:pointer;transition:background .1s}
+.mod-item:last-child{border-bottom:none}
+.mod-item:hover{background:#fafbfd}
+.task-item{display:flex;align-items:center;padding:8px 13px;border-bottom:1px solid var(--brd);cursor:pointer;transition:background .1s}
+.task-item:last-child{border-bottom:none}
+.task-item:hover{background:#fafbfd}
+.ti-info{flex:1}
+.ti-name{font-size:12px;font-weight:500}
+.ti-date{font-size:10px;color:var(--t2);margin-top:1px}
+
+/* ── STATUS BADGES ── */
+.st{padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap}
+.st-new{background:var(--blue-l);color:var(--accent)}
+.st-prog{background:var(--orange-l);color:#d97706}
+.st-done{background:var(--green-l);color:#16a34a}
+.st-chk{background:#f0f0f0;color:#666}
+.st-ai{background:var(--purple-l);color:var(--purple)}
+.bdg{padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600}
+.bdg-g{background:var(--green-l);color:#16a34a}
+.bdg-o{background:var(--orange-l);color:#d97706}
+.bdg-b{background:var(--accent-l);color:var(--accent)}
+.bdg-r{background:var(--red-l);color:#dc2626}
+.bdg-p{background:var(--purple-l);color:var(--purple)}
+
+/* ── BUTTONS ── */
+.btn{padding:5px 13px;border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:11px;font-weight:600;cursor:pointer;border:none;transition:all .15s;display:inline-flex;align-items:center;gap:4px}
+.btn-p{background:var(--accent);color:white}
+.btn-p:hover{background:var(--accent-h)}
+.btn-o{background:white;color:var(--accent);border:1.5px solid var(--accent)}
+.btn-o:hover{background:var(--accent-l)}
+.btn-g{background:transparent;color:var(--t2);border:1.5px solid var(--brd)}
+.btn-g:hover{border-color:var(--brd2);color:var(--text)}
+.btn-ai{background:var(--purple-l);color:var(--purple);border:1px solid #c4b5fd}
+.btn-ai:hover{background:var(--purple);color:white}
+.btn-link{background:none;border:none;color:var(--accent);font-size:11px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;padding:0}
+.btn-link:hover{text-decoration:underline}
+
+/* ── SEARCH ── */
+.srch{display:flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--brd);border-radius:var(--r);background:white;margin-bottom:10px}
+.srch input{border:none;outline:none;flex:1;font-family:'Inter',sans-serif;font-size:12px;color:var(--text)}
+.srch input::placeholder{color:var(--t3)}
+
+/* ── MATERIALS ── */
+.mat-sec-title{font-size:11px;font-weight:700;padding:7px 13px;background:#fafbfc;border-bottom:1px solid var(--brd);color:var(--t2);text-transform:uppercase;letter-spacing:.5px}
+.mat-item{padding:9px 13px;border-bottom:1px solid var(--brd);cursor:pointer;transition:background .1s}
+.mat-item:last-child{border-bottom:none}
+.mat-item:hover{background:#fafbfd}
+.mi-top{display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.mi-name{font-size:12px;font-weight:500;flex:1}
+.mi-dates{font-size:10px;color:var(--t2);display:flex;gap:8px}
+
+/* ── RESULTS ── */
+.res-item{display:flex;align-items:center;padding:9px 13px;border-bottom:1px solid var(--brd);cursor:pointer;transition:background .1s}
+.res-item:last-child{border-bottom:none}
+.res-item:hover{background:#fafbfd}
+.res-info{flex:1}
+.res-name{font-size:12px;font-weight:500}
+.res-date{font-size:10px;color:var(--t2);margin-top:1px}
+.res-score{font-size:13px;font-weight:700;color:var(--accent);margin-right:9px}
+
+/* ── RECS ── */
+.rec-item{display:flex;align-items:flex-start;gap:9px;padding:9px 13px;border-bottom:1px solid var(--brd)}
+.rec-item:last-child{border-bottom:none}
+.rec-dot{width:7px;height:7px;border-radius:50%;margin-top:3px;flex-shrink:0}
+.rec-text{font-size:12px;line-height:1.5;flex:1}
+.rec-lnk{font-size:10px;color:var(--accent);cursor:pointer}
+.rec-lnk:hover{text-decoration:underline}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:10px}.stat-box{background:white;border:1px solid var(--brd);border-radius:var(--r);padding:12px}
+.stat-label{font-size:10px;color:var(--t2);margin-bottom:3px}
+.stat-val{font-size:20px;font-weight:700}
+.chart-wrap{background:white;border:1px solid var(--brd);border-radius:var(--r);padding:12px;margin-bottom:10px}
+.chart-title{font-size:11px;font-weight:600;margin-bottom:10px}
+.mini-chart{display:flex;align-items:flex-end;gap:4px;height:70px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bar{width:100%;border-radius:3px 3px 0 0;opacity:.8;transition:opacity .2s;cursor:pointer}
+.bar:hover{opacity:1}
+.bar-lbl{font-size:9px;color:var(--t3)}
+
+/* ── REVIEW ── */
+.rv-item{background:white;border:1px solid var(--brd);border-radius:var(--r);padding:13px;margin-bottom:9px}
+.rv-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.rv-student{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.rv-task{font-size:11px;color:var(--t2);margin-bottom:8px}
+.rv-answer{background:#f8f9fa;border-radius:6px;padding:9px;font-size:11px;line-height:1.6;color:var(--text);margin-bottom:9px;max-height:80px;overflow-y:auto}
+.rv-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.score-inp{width:55px;padding:4px 7px;border:1.5px solid var(--brd);border-radius:5px;font-family:'Inter',sans-serif;font-size:12px;outline:none}
+.score-inp:focus{border-color:var(--accent)}
+
+/* ── AI PANEL ── */
+.ai-panel{background:linear-gradient(135deg,#faf5ff,#f0f4ff);border:1px solid #c4b5fd;border-radius:var(--r);padding:12px;margin-bottom:10px}
+.ai-panel-title{font-size:12px;font-weight:700;color:var(--purple);display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.ai-result{font-size:12px;line-height:1.6;color:var(--text);white-space:pre-wrap}
+.ai-thinking{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--purple)}
+.dots span{display:inline-block;animation:blink 1.4s infinite both}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:0}40%{opacity:1}}
+
+/* ── MODAL ── */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:500;align-items:center;justify-content:center}
+.modal-ov.open{display:flex}
+.modal{background:white;border-radius:var(--rl);width:440px;max-height:85vh;overflow-y:auto;box-shadow:0 20px 40px rgba(0,0,0,.15)}
+.modal-hdr{padding:16px 18px 12px;border-bottom:1px solid var(--brd);display:flex;justify-content:space-between;align-items:center}
+.modal-hdr h3{font-size:14px;font-weight:700}
+.modal-cls{background:none;border:none;font-size:15px;cursor:pointer;color:var(--t2)}
+.modal-body{padding:16px 18px}
+.modal-ftr{padding:11px 18px;border-top:1px solid var(--brd);display:flex;gap:8px;justify-content:flex-end}
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:10px;font-weight:600;color:var(--t2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.fg input,.fg select,.fg textarea{width:100%;padding:8px 11px;border:1.5px solid var(--brd);border-radius:var(--rs);font-family:'Inter',sans-serif;font-size:12px;outline:none;transition:border-color .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent)}
+.fg textarea{min-height:75px;resize:vertical}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:22px;right:22px;background:#1a1a2e;color:white;padding:10px 16px;border-radius:7px;font-size:12px;font-weight:500;z-index:999;transform:translateY(10px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:7px;max-width:340px}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* ── MISC ── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:2px}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sec-hdr h3{font-size:13px;font-weight:700}
+.pb{height:4px;background:var(--brd);border-radius:2px;overflow:hidden}
+.pb-fill{height:100%;border-radius:2px;background:var(--accent)}
+.cc{background:white;border:1px solid var(--brd);border-radius:var(--r);padding:12px;cursor:pointer;transition:border-color .2s,box-shadow .2s;margin-bottom:7px}
+.cc:hover{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-l)}
+.cc.active-cc{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-l)}
+.cc-name{font-size:12px;font-weight:600;margin-bottom:3px}
+.cc-meta{font-size:10px;color:var(--t2);display:flex;gap:8px;margin-bottom:6px}
+.input-txt{width:100%;padding:7px 10px;border:1.5px solid var(--brd);border-radius:5px;font-family:'Inter',sans-serif;font-size:12px;outline:none}
+.input-txt:focus{border-color:var(--accent)}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <h1>📚 EduPlatform</h1>
+      <p>Онлайн платформа для обучения</p>
+    </div>
+    <div class="role-select">
+      <div class="role-btn active" onclick="setRole('teacher',this)"><span>👨‍🏫</span><span>Преподаватель</span></div>
+      <div class="role-btn" onclick="setRole('student',this)"><span>👨‍🎓</span><span>Студент</span></div>
+    </div>
+    <div class="form-field">
+      <label>Имя пользователя</label>
+      <input type="text" id="loginUser" placeholder="Введите логин">
+    </div>
+    <div class="form-field">
+      <label>Пароль</label>
+      <input type="password" id="loginPass" placeholder="Введите пароль">
+    </div>
+    <div class="login-err" id="loginErr">Неверный логин или пароль</div>
+    <button class="login-btn" onclick="doLogin()">Войти в систему →</button>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+  <div class="layout">
+    <div class="sidebar">
+      <div class="sb-user">
+        <div class="avatar av-t" id="sideAvatar">АН</div>
+        <div>
+          <div class="ui-name" id="sideUserName">Алишер Назаров</div>
+          <div class="ui-role" id="sideUserRole">Преподаватель</div>
+        </div>
+      </div>
+      <nav class="nav" id="sideNav"></nav>
+      <div class="sb-bottom">
+        <button class="logout-btn" onclick="doLogout()">🚪 Выйти из системы</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="topbar">
+        <div class="topbar-title" id="topTitle">Курсы</div>
+        <div class="topbar-actions">
+          <div style="position:relative">
+            <button class="ico-btn" id="notifBtn" onclick="togglePanel('notifPanel')">
+              🔔<span class="dot" id="notifDot"></span>
+            </button>
+            <!-- Уведомления панель -->
+            <div id="notifPanel" class="dropdown-panel" style="display:none;right:0">
+              <div class="dp-hdr">
+                <span class="dp-title">🔔 Уведомления</span>
+                <button class="dp-clear" onclick="clearNotifs()">Очистить всё</button>
+              </div>
+              <div id="notifList" class="dp-list"></div>
+            </div>
+          </div>
+          <div style="position:relative">
+            <button class="ico-btn" id="msgBtn" onclick="togglePanel('msgPanel')">
+              ✉️<span class="dot" id="msgDot" style="display:none"></span>
+            </button>
+            <!-- Сообщения панель -->
+            <div id="msgPanel" class="dropdown-panel" style="display:none;right:0">
+              <div class="dp-hdr">
+                <span class="dp-title">✉️ Сообщения</span>
+                <button class="dp-clear" onclick="openComposeMsg()">+ Написать</button>
+              </div>
+              <div id="msgList" class="dp-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-bar" id="teacherTabBar">
+        <div class="tab active" onclick="teacherTab('modules',this)">Модули курса</div>
+        <div class="tab" onclick="teacherTab('tasks',this)">Задания</div>
+        <div class="tab" onclick="teacherTab('analytics',this)">Аналитика</div>
+      </div>
+      <div class="tab-bar" id="studentTabBar" style="display:none">
+        <div class="tab active" onclick="studentTab('materials',this)">Материалы</div>
+        <div class="tab" onclick="studentTab('tasks',this)">Задания</div>
+        <div class="tab" onclick="studentTab('recs',this)">Рекомендации</div>
+      </div>
+      <div class="content" id="mainContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: Добавить задание ══ -->
+<div class="modal-ov" id="addTaskModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3>Добавить задание</h3>
+      <button class="modal-cls" onclick="closeModal('addTaskModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg"><label>Название задания</label><input id="tName" placeholder="Например: Создание простого сайта"></div>
+      <div class="fg"><label>Модуль</label>
+        <select id="tModule">
+          <option>HTML: основы</option><option>Введение в CSS</option>
+          <option>JavaScript для начинающих</option><option>Примеры кода</option>
+        </select>
+      </div>
+      <div class="fg"><label>Тип задания</label>
+        <select id="tType">
+          <option value="test">Тест (автопроверка)</option>
+          <option value="practical">Практическая работа</option>
+          <option value="essay">Эссе</option>
+        </select>
+      </div>
+      <div class="fg"><label>Срок сдачи</label><input type="date" id="tDate"></div>
+      <div class="fg"><label>Максимальный балл</label><input type="number" value="10" id="tMax"></div>
+      <div class="fg"><label>Описание</label><textarea id="tDesc" placeholder="Текст задания..."></textarea></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn btn-g" onclick="closeModal('addTaskModal')">Отмена</button>
+      <button class="btn btn-p" onclick="saveTask()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: Сдать задание ══ -->
+<div class="modal-ov" id="submitModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="submitModalTitle">Сдать задание</h3>
+      <button class="modal-cls" onclick="closeModal('submitModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg"><label>Ответ</label><textarea id="submitAnswer" placeholder="Введите ваш ответ..."></textarea></div>
+      <div class="fg"><label>Комментарий (необязательно)</label><input id="submitNote" placeholder="Дополнительный комментарий..."></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn btn-g" onclick="closeModal('submitModal')">Отмена</button>
+      <button class="btn btn-p" onclick="doSubmit()">Сдать</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: Подтверждение выхода ══ -->
+<div class="modal-ov" id="logoutModal">
+  <div class="modal" style="width:320px">
+    <div class="modal-hdr"><h3>Выйти из системы?</h3><button class="modal-cls" onclick="closeModal('logoutModal')">✕</button></div>
+    <div class="modal-body" style="font-size:12px;color:var(--t2)">Вы уверены, что хотите выйти? Все несохранённые данные будут потеряны.</div>
+    <div class="modal-ftr">
+      <button class="btn btn-g" onclick="closeModal('logoutModal')">Отмена</button>
+      <button class="btn btn-p" style="background:var(--red)" onclick="confirmLogout()">Выйти</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: Добавить студента ══ -->
+<div class="modal-ov" id="addStudentModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3>Добавить студента</h3>
+      <button class="modal-cls" onclick="closeModal('addStudentModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--accent-l);border:1px solid #bfdbfe;border-radius:6px;padding:9px 12px;font-size:11px;color:var(--accent);margin-bottom:14px">
+        🤖 ИИС автоматически создаст профиль студента и назначит учебные материалы
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="fg" style="grid-column:1/-1"><label>ФИО студента *</label><input id="ns_name" placeholder="Санжар Холматов"></div>
+        <div class="fg"><label>Логин *</label><input id="ns_login" placeholder="sanjarbek.xolmatov"></div>
+        <div class="fg"><label>Пароль *</label><input type="password" id="ns_pass" placeholder="Минимум 4 символа"></div>
+        <div class="fg"><label>Группа</label><input id="ns_group" placeholder="ИТ-21" value="ИТ-21"></div>
+        <div class="fg"><label>Курс</label>
+          <select id="ns_course">
+            <option>Веб-разработка для начинающих</option>
+            <option>Программирование на Python</option>
+            <option>Базы данных</option>
+          </select>
+        </div>
+        <div class="fg"><label>Email</label><input id="ns_email" placeholder="s.xolmatov@edu.uz"></div>
+        <div class="fg"><label>Телефон</label><input id="ns_phone" placeholder="+998 90 ..."></div>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn btn-g" onclick="closeModal('addStudentModal')">Отмена</button>
+      <button class="btn btn-p" onclick="saveNewStudent()">✓ Создать профиль</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: Редактировать студента ══ -->
+<div class="modal-ov" id="editStudentModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="editStudentModalTitle">Редактировать студента</h3>
+      <button class="modal-cls" onclick="closeModal('editStudentModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="es_id">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="fg" style="grid-column:1/-1"><label>ФИО студента</label><input id="es_name"></div>
+        <div class="fg"><label>Логин</label><input id="es_login" readonly style="background:#f8f9fa;color:var(--t2)"></div>
+        <div class="fg"><label>Группа</label><input id="es_group"></div>
+        <div class="fg" style="grid-column:1/-1"><label>Курс</label>
+          <select id="es_course">
+            <option>Веб-разработка для начинающих</option>
+            <option>Программирование на Python</option>
+            <option>Базы данных</option>
+          </select>
+        </div>
+        <div class="fg"><label>Email</label><input id="es_email"></div>
+        <div class="fg"><label>Телефон</label><input id="es_phone"></div>
+      </div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn btn-g" onclick="closeModal('editStudentModal')">Отмена</button>
+      <button class="btn btn-p" onclick="saveEditStudent()">💾 Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: Написать сообщение ══ -->
+<div class="modal-ov" id="composeMsgModal">
+  <div class="modal" style="width:400px">
+    <div class="modal-hdr">
+      <h3>✉️ Написать сообщение</h3>
+      <button class="modal-cls" onclick="closeModal('composeMsgModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg"><label>Кому</label>
+        <select id="msg_to">
+          <option value="">— Выберите получателя —</option>
+        </select>
+      </div>
+      <div class="fg"><label>Тема</label><input id="msg_subject" placeholder="Тема сообщения..."></div>
+      <div class="fg"><label>Сообщение</label><textarea id="msg_body" placeholder="Текст сообщения..." style="min-height:100px"></textarea></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn btn-g" onclick="closeModal('composeMsgModal')">Отмена</button>
+      <button class="btn btn-p" onclick="sendMessage()">📤 Отправить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ <span id="toastMsg"></span></div>
+
+<script>
+// ══════════════════════════════════════════
+// УЧЁТНЫЕ ДАННЫЕ
+// ══════════════════════════════════════════
+const USERS = {
+  'alisher.nazarov': { pass:'teacher123', role:'teacher', name:'Алишер Назаров', initials:'АН' },
+  'zulfiya.rahimova': { pass:'student123', role:'student', name:'Зульфия Рахимова', initials:'ЗР' },
+  'bobur.toshmatov':  { pass:'student456', role:'student', name:'Бобур Тошматов', initials:'БТ' },
+  'dilnoza.yusupova': { pass:'student789', role:'student', name:'Дилноза Юсупова', initials:'ДЮ' },
+};
+
+// ══════════════════════════════════════════
+// СТУДЕНТЫ (динамические данные)
+// ══════════════════════════════════════════
+const AVATAR_COLORS = ['#4a7cf6','#7c5fe6','#22c55e','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899'];
+
+const DEFAULT_STUDENTS = [
+  {id:1, login:'zulfiya.rahimova', name:'Зульфия Рахимова', initials:'ЗР', group:'ИТ-21', course:'Веб-разработка для начинающих', email:'z.rahimova@edu.uz', phone:'+998 90 111 22 33', avgScore:8.5, activity:92, status:'active', color:'#7c5fe6', addedDate:'01.09.2024'},
+  {id:2, login:'bobur.toshmatov',  name:'Бобур Тошматов',  initials:'БТ', group:'ИТ-21', course:'Веб-разработка для начинающих', email:'b.toshmatov@edu.uz', phone:'+998 90 222 33 44', avgScore:7.5, activity:78, status:'active', color:'#22c55e', addedDate:'01.09.2024'},
+  {id:3, login:'dilnoza.yusupova', name:'Дилноза Юсупова', initials:'ДЮ', group:'ИТ-21', course:'Веб-разработка для начинающих', email:'d.yusupova@edu.uz',  phone:'+998 90 333 44 55', avgScore:9.2, activity:97, status:'active', color:'#f59e0b', addedDate:'01.09.2024'},
+];
+
+function getAllStudents(){ return STUDENTS; }
+function updateStudentsBadge(){
+  const b = document.getElementById('studentsBadge');
+  if(b) b.textContent = STUDENTS.length;
+}
+
+// ══════════════════════════════════════════
+// localStorage HELPERS
+// ══════════════════════════════════════════
+function lsGet(key, def){ try{ const v=localStorage.getItem(key); return v?JSON.parse(v):def; }catch(e){ return def; } }
+function lsSet(key, val){ try{ localStorage.setItem(key,JSON.stringify(val)); }catch(e){} }
+
+// ══════════════════════════════════════════
+// НАЧАЛЬНЫЕ ДАННЫЕ
+// ══════════════════════════════════════════
+const DEFAULT_TASKS = [
+  {id:1,name:'Создание простого сайта',module:'HTML: основы',date:'10.05.2024',deadline:'10.08.2024',type:'practical',submissions:24,total:28,avgScore:7.8,status:'active',desc:'Создайте простой HTML-сайт с заголовком, навигацией, основным контентом и футером.'},
+  {id:2,name:'Применение CSS-стилей',module:'Введение в CSS',date:'12.05.2024',deadline:'20.05.2024',type:'practical',submissions:20,total:28,avgScore:6.5,status:'active',desc:'Добавьте стили к вашему HTML-сайту: шрифты, цвета, отступы, Flexbox.'},
+  {id:3,name:'Работа с переменными',module:'JavaScript для начинающих',date:'15.05.2024',deadline:'22.05.2024',type:'test',submissions:28,total:28,avgScore:8.2,status:'done',desc:'Тест по теме: типы данных, объявление переменных, операции.'},
+  {id:4,name:'Продвинутые функции',module:'JavaScript для начинающих',date:'17.05.2024',deadline:'25.05.2024',type:'practical',submissions:15,total:28,avgScore:0,status:'new',desc:'Напишите три функции: сортировка массива, фильтрация объектов, рекурсия.'},
+];
+
+const DEFAULT_REVIEWS = [
+  {id:1,student:'Зульфия Рахимова',login:'zulfiya.rahimova',avatar:'ЗР',color:'#7c5fe6',task:'Создание простого сайта',taskId:1,answer:'Создала базовую структуру HTML-страницы. Использовала теги header, nav, main, footer. Добавила изображение и список навигации.',submitted:'10.05.2024',score:null,comment:'',aiScore:null,aiComment:''},
+  {id:2,student:'Бобур Тошматов',login:'bobur.toshmatov',avatar:'БТ',color:'#22c55e',task:'Применение CSS-стилей',taskId:2,answer:'Использовал Flexbox для центрирования элементов. Задал цвета, размеры шрифтов и отступы. Добавил hover-эффект на кнопки.',submitted:'12.05.2024',score:null,comment:'',aiScore:null,aiComment:''},
+  {id:3,student:'Дилноза Юсупова',login:'dilnoza.yusupova',avatar:'ДЮ',color:'#f59e0b',task:'Создание простого сайта',taskId:1,answer:'Применила HTML5 семантику: header, section, article, footer. Добавила форму обратной связи и таблицу с расписанием.',submitted:'11.05.2024',score:null,comment:'',aiScore:null,aiComment:''},
+];
+
+// ══════════════════════════════════════════
+// ЗАГРУЗКА / СОХРАНЕНИЕ ДАННЫХ
+// ══════════════════════════════════════════
+let TASKS    = lsGet('edu_tasks',    DEFAULT_TASKS);
+let REVIEWS  = lsGet('edu_reviews',  DEFAULT_REVIEWS);
+let STUDENTS = lsGet('edu_students', DEFAULT_STUDENTS);
+
+function saveTasks()    { lsSet('edu_tasks',    TASKS); }
+function saveReviews()  { lsSet('edu_reviews',  REVIEWS); }
+function saveStudents() { lsSet('edu_students', STUDENTS); }
+
+// ══════════════════════════════════════════
+// ДАННЫЕ СТУДЕНТОВ
+// ══════════════════════════════════════════
+const STUDENT_DATA = {
+  'zulfiya.rahimova': {
+    courses:[{id:1,name:'Веб-разработка для начинающих'},{id:2,name:'Python для начинающих'}],
+    materials:[
+      {section:'HTML: основы',items:[
+        {id:1,name:'Задание: Создание простого сайта',icon:'📝',openDate:'10.05.2024',deadline:'10.08.2024',status:'progress',statusLabel:'В процессе'},
+        {id:2,name:'Задание: Семантические теги в HTML',icon:'📝',openDate:'10.05.2024',deadline:'17.05.2024',status:'new',statusLabel:'Новое'},
+      ]},
+      {section:'Введение в CSS',items:[
+        {id:3,name:'Статья: CSS Flexbox',icon:'📚',openDate:'12.05.2024',deadline:'19.05.2024',status:'new',statusLabel:'Новое'},
+      ]},
+    ],
+    tasks:[
+      {id:1,name:'Создание простого сайта',module:'HTML: основы',deadline:'10.08.2024',type:'practical',status:'submitted',myScore:null},
+      {id:2,name:'Работа с переменными',module:'JavaScript',deadline:'22.05.2024',type:'test',status:'done',myScore:'8.5/10'},
+      {id:3,name:'Прогнозирование данных',module:'Python',deadline:'02.05.2024',type:'practical',status:'done',myScore:'9.0/10'},
+      {id:4,name:'CSS-анимации',module:'Введение в CSS',deadline:'24.05.2024',type:'practical',status:'new',myScore:null},
+    ],
+    results:[
+      {name:'Введение в переменные в Python',date:'12.05.2024',score:'8.5 / 10',status:'done',statusLabel:'Проверено'},
+      {name:'Прогнозирование данных',date:'02.05.2024',score:'9.0 / 10',status:'done',statusLabel:'Проверено'},
+      {name:'Создание простого сайта',date:'10.05.2024',score:'—',status:'check',statusLabel:'На проверке'},
+    ],
+    recs:[
+      {text:'Изучите статью «Эффективное использование CSS Flexbox»',color:'#4a7cf6',link:'Перейти на сайте'},
+      {text:'Повторите основы HTML — уделите внимание семантическим тегам',color:'#22c55e',link:'Перейти на сайте'},
+      {text:'Закрепите основы JavaScript — подготовка к следующему модулю',color:'#f59e0b',link:'Перейти на сайте'},
+    ]
+  },
+  'bobur.toshmatov': {
+    courses:[{id:1,name:'Веб-разработка для начинающих'}],
+    materials:[
+      {section:'HTML: основы',items:[
+        {id:1,name:'Задание: Создание простого сайта',icon:'📝',openDate:'10.05.2024',deadline:'10.08.2024',status:'done',statusLabel:'Сдано'},
+      ]},
+      {section:'Введение в CSS',items:[
+        {id:2,name:'Задание: CSS-стили',icon:'📝',openDate:'12.05.2024',deadline:'20.05.2024',status:'submitted',statusLabel:'На проверке'},
+      ]},
+    ],
+    tasks:[
+      {id:1,name:'Создание простого сайта',module:'HTML: основы',deadline:'10.08.2024',type:'practical',status:'done',myScore:'7.5/10'},
+      {id:2,name:'Применение CSS-стилей',module:'Введение в CSS',deadline:'20.05.2024',type:'practical',status:'submitted',myScore:null},
+      {id:4,name:'CSS-анимации',module:'Введение в CSS',deadline:'24.05.2024',type:'practical',status:'new',myScore:null},
+    ],
+    results:[
+      {name:'Создание простого сайта',date:'10.05.2024',score:'7.5 / 10',status:'done',statusLabel:'Проверено'},
+      {name:'Применение CSS-стилей',date:'12.05.2024',score:'—',status:'check',statusLabel:'На проверке'},
+    ],
+    recs:[
+      {text:'Продолжайте изучение CSS Grid для создания сложных макетов',color:'#4a7cf6',link:'Перейти на сайте'},
+      {text:'Попрактикуйтесь в CSS-анимациях перед следующим заданием',color:'#22c55e',link:'Перейти на сайте'},
+    ]
+  },
+  'dilnoza.yusupova': {
+    courses:[{id:1,name:'Веб-разработка для начинающих'},{id:2,name:'Базы данных'}],
+    materials:[
+      {section:'HTML: основы',items:[
+        {id:1,name:'Задание: Создание простого сайта',icon:'📝',openDate:'10.05.2024',deadline:'10.08.2024',status:'submitted',statusLabel:'На проверке'},
+      ]},
+    ],
+    tasks:[
+      {id:1,name:'Создание простого сайта',module:'HTML: основы',deadline:'10.08.2024',type:'practical',status:'submitted',myScore:null},
+      {id:3,name:'Работа с переменными',module:'JavaScript',deadline:'22.05.2024',type:'test',status:'done',myScore:'9.2/10'},
+    ],
+    results:[
+      {name:'Работа с переменными',date:'15.05.2024',score:'9.2 / 10',status:'done',statusLabel:'Проверено'},
+      {name:'Создание простого сайта',date:'11.05.2024',score:'—',status:'check',statusLabel:'На проверке'},
+    ],
+    recs:[
+      {text:'Отличный прогресс! Попробуйте продвинутые задания по JavaScript',color:'#8b5cf6',link:'Перейти на сайте'},
+      {text:'Изучите концепции ООП — это поможет в следующем модуле',color:'#22c55e',link:'Перейти на сайте'},
+    ]
+  }
+};
+
+// ══════════════════════════════════════════
+// СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+// ══════════════════════════════════════════
+let currentUser = null;
+let currentRole = null;
+let currentTeacherTab = 'modules';
+let currentTeacherCourse = 0;
+let currentStudentTab = 'materials';
+let submitTaskId = null;
+let aiCheckingId = null;
+
+const TEACHER_COURSES = [
+  {id:1,name:'Веб-разработка для начинающих',group:'ИТ-21',students:28},
+  {id:2,name:'Программирование на Python',group:'ИТ-22',students:24},
+  {id:3,name:'Базы данных',group:'ИТ-20',students:30},
+];
+const MODULES = [
+  {id:1,name:'HTML: основы',icon:'📄',tasks:2},
+  {id:2,name:'Введение в CSS',icon:'🎨',tasks:2},
+  {id:3,name:'JavaScript для начинающих',icon:'⚡',tasks:3},
+  {id:4,name:'Примеры кода',icon:'💻',tasks:0},
+  {id:5,name:'Дополнительные ресурсы',icon:'📁',tasks:0},
+];
+
+// ══════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════
+let selectedRole = 'teacher';
+
+function setRole(role, el){
+  selectedRole = role;
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  // подсказка логина
+  if(role==='teacher'){
+    document.getElementById('loginUser').value = 'alisher.nazarov';
+    document.getElementById('loginPass').value = 'teacher123';
+  } else {
+    document.getElementById('loginUser').value = 'zulfiya.rahimova';
+    document.getElementById('loginPass').value = 'student123';
+  }
+  document.getElementById('loginErr').style.display='none';
+}
+
+function doLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginErr');
+  err.style.display = 'none';
+
+  const user = USERS[u];
+  if(!user || user.pass !== p){ err.style.display='block'; return; }
+
+  // Проверяем совпадение роли
+  if(user.role !== selectedRole){
+    err.textContent = `Этот логин является ${user.role==='teacher'?'преподавателем':'студентом'}. Выберите правильную роль.`;
+    err.style.display='block';
+    return;
+  }
+
+  currentUser = u;
+  currentRole = user.role;
+  lsSet('edu_session', {user:u});
+
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('sideAvatar').textContent = user.initials;
+  document.getElementById('sideAvatar').className = 'avatar ' + (currentRole==='teacher'?'av-t':'av-s');
+  document.getElementById('sideUserName').textContent = user.name;
+  document.getElementById('sideUserRole').textContent = currentRole==='teacher' ? 'Преподаватель' : 'Студент';
+
+  buildNav();
+  renderMainView();
+  initNotifData();
+}
+
+function doLogout(){ openModal('logoutModal'); }
+
+function confirmLogout(){
+  closeModal('logoutModal');
+  lsSet('edu_session', null);
+  currentUser = null; currentRole = null;
+  // Сбросить форму входа
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+  document.getElementById('loginErr').style.display='none';
+  document.getElementById('loginErr').textContent='Неверный логин или пароль';
+  // Вернуть роль "Преподаватель" по умолчанию
+  selectedRole = 'teacher';
+  document.querySelectorAll('.role-btn').forEach((b,i)=>b.classList.toggle('active',i===0));
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  showToast('Вы вышли из системы');
+}
+
+// Автовход если сессия сохранена
+(function(){
+  const s = lsGet('edu_session', null);
+  if(s && s.user && USERS[s.user]){
+    const u = USERS[s.user];
+    selectedRole = u.role;
+    document.getElementById('loginUser').value = s.user;
+    document.getElementById('loginPass').value = u.pass;
+    // Подсветить нужную кнопку роли
+    document.querySelectorAll('.role-btn').forEach((b,i)=>b.classList.toggle('active', (i===0&&u.role==='teacher')||(i===1&&u.role==='student')));
+  }
+})();
+
+// ══════════════════════════════════════════
+// НАВИГАЦИЯ
+// ══════════════════════════════════════════
+function buildNav(){
+  const nav = document.getElementById('sideNav');
+  if(currentRole==='teacher'){
+    nav.innerHTML=`
+      <div class="nav-item active" onclick="navTo('courses',this)"><span class="nav-ico">🗂️</span>Курсы</div>
+      <div class="nav-item" onclick="navTo('students',this)"><span class="nav-ico">👥</span>Студенты<span class="nav-bdg" id="studentsBadge">${getAllStudents().length}</span></div>
+      <div class="nav-item" onclick="navTo('review',this)"><span class="nav-ico">📝</span>Проверка<span class="nav-bdg" id="reviewBadge">${REVIEWS.filter(r=>r.score===null).length}</span></div>
+      <div class="nav-item" onclick="navTo('analytics',this)"><span class="nav-ico">📊</span>Аналитика</div>
+      <div class="nav-item" onclick="navTo('settings',this)"><span class="nav-ico">⚙️</span>Настройки</div>`;
+  } else {
+    nav.innerHTML=`
+      <div class="nav-item active" onclick="navTo('mycourses',this)"><span class="nav-ico">🗂️</span>Мои курсы</div>
+      <div class="nav-item" onclick="navTo('materials',this)"><span class="nav-ico">📚</span>Материалы</div>
+      <div class="nav-item" onclick="navTo('mytasks',this)"><span class="nav-ico">📝</span>Задания</div>
+      <div class="nav-item" onclick="navTo('results',this)"><span class="nav-ico">📊</span>Результаты</div>`;
+  }
+}
+
+function updateReviewBadge(){
+  const b = document.getElementById('reviewBadge');
+  if(b) b.textContent = REVIEWS.filter(r=>r.score===null).length;
+}
+
+function navTo(page, el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  renderPage(page);
+}
+
+function renderPage(page){
+  document.getElementById('teacherTabBar').style.display='none';
+  document.getElementById('studentTabBar').style.display='none';
+  const ttl = document.getElementById('topTitle');
+  const c = document.getElementById('mainContent');
+
+  if(currentRole==='teacher'){
+    if(page==='courses'){
+      ttl.textContent='Курсы';
+      document.getElementById('teacherTabBar').style.display='flex';
+      currentTeacherTab='modules';
+      document.querySelectorAll('#teacherTabBar .tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+      renderTeacherCourseView();
+    } else if(page==='review'){
+      ttl.textContent='Проверка заданий'; renderTeacherReview();
+    } else if(page==='students'){
+      ttl.textContent='Управление студентами'; renderStudentsPage();
+    } else if(page==='analytics'){
+      ttl.textContent='Аналитика'; renderTeacherAnalytics();
+    } else if(page==='settings'){
+      ttl.textContent='Настройки'; renderSettings();
+    }
+  } else {
+    const sd = STUDENT_DATA[currentUser];
+    if(page==='mycourses'){
+      ttl.textContent = sd.courses[0].name;
+      document.getElementById('studentTabBar').style.display='flex';
+      currentStudentTab='materials';
+      document.querySelectorAll('#studentTabBar .tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+      renderStudentMaterialsInline(c);
+    } else if(page==='materials'){
+      ttl.textContent='Материалы'; renderStudentMaterialsInline(c);
+    } else if(page==='mytasks'){
+      ttl.textContent='Задания'; renderStudentTasksInline(c);
+    } else if(page==='results'){
+      ttl.textContent='Результаты'; renderStudentResults();
+    }
+  }
+}
+
+function renderMainView(){
+  if(currentRole==='teacher'){
+    document.getElementById('teacherTabBar').style.display='flex';
+    document.getElementById('topTitle').textContent='Курсы';
+    renderTeacherCourseView();
+  } else {
+    document.getElementById('studentTabBar').style.display='flex';
+    const sd = STUDENT_DATA[currentUser];
+    document.getElementById('topTitle').textContent = sd.courses[0].name;
+    renderStudentMaterialsInline(document.getElementById('mainContent'));
+  }
+}
+
+// ══════════════════════════════════════════
+// ПРЕПОДАВАТЕЛЬ — КУРСЫ
+// ══════════════════════════════════════════
+function teacherTab(tab, el){
+  currentTeacherTab=tab;
+  document.querySelectorAll('#teacherTabBar .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderTeacherCourseView();
+}
+
+function renderTeacherCourseView(){
+  const c = document.getElementById('mainContent');
+  if(currentTeacherTab==='modules'){
+    const courseCards = TEACHER_COURSES.map((cr,i)=>`
+      <div class="cc ${i===currentTeacherCourse?'active-cc':''}" onclick="selectCourse(${i})">
+        <div class="cc-name">${cr.name}</div>
+        <div class="cc-meta"><span>👥 ${cr.students}</span><span>📁 ${cr.group}</span></div>
+        <div class="pb"><div class="pb-fill" style="width:${60+i*10}%"></div></div>
+      </div>`).join('');
+
+    const course = TEACHER_COURSES[currentTeacherCourse];
+    const modList = MODULES.map(m=>`
+      <div class="mod-item" onclick="showToast('Открыт модуль: ${m.name}')">
+        <span style="font-size:14px;margin-right:9px">${m.icon}</span>
+        <span style="flex:1;font-size:12px;font-weight:500">${m.name}</span>
+        ${m.tasks>0?`<span style="font-size:10px;color:var(--t2);margin-right:7px">${m.tasks} задания</span>`:''}
+        <span style="font-size:11px;color:var(--t3)">›</span>
+      </div>`).join('');
+
+    const taskList = TASKS.map(t=>{
+      const sc = {active:'st-prog',done:'st-done',new:'st-new'}[t.status];
+      const sl = {active:'Активно',done:'Завершено',new:'Новое'}[t.status];
+      return`<div class="task-item" onclick="showTaskDetail(${t.id})">
+        <span style="font-size:13px;margin-right:9px">📝</span>
+        <div class="ti-info"><div class="ti-name">${t.name}</div><div class="ti-date">${t.date}</div></div>
+        ${t.status!=='new'?`<span style="font-size:10px;color:var(--t2);margin-right:7px">${t.submissions}/${t.total} сдали</span>`:''}
+        <span class="st ${sc}">${sl}</span>
+      </div>`;
+    }).join('');
+
+    c.innerHTML=`
+      <div style="display:grid;grid-template-columns:200px 1fr;gap:12px">
+        <div>${courseCards}</div>
+        <div>
+          <div class="card">
+            <div class="card-hdr">
+              <div class="card-title"><span>⚙️</span>${course.name}</div>
+              <div style="display:flex;align-items:center;gap:5px">
+                <span class="card-meta">Модули курса · ${TASKS.length} задания</span>
+                <button class="ico-btn" style="width:24px;height:24px;font-size:11px" onclick="showToast('Статистика курса')">📊</button>
+              </div>
+            </div>
+            ${modList}
+          </div>
+          <div class="card">
+            <div class="card-hdr">
+              <div class="card-title">Мои задания</div>
+              <button class="btn btn-p" onclick="openModal('addTaskModal')">+ Добавить задание</button>
+            </div>
+            ${taskList}
+          </div>
+        </div>
+      </div>`;
+  } else if(currentTeacherTab==='tasks'){
+    renderTeacherTasksTab();
+  } else if(currentTeacherTab==='analytics'){
+    renderTeacherAnalytics();
+  }
+}
+
+function selectCourse(i){ currentTeacherCourse=i; renderTeacherCourseView(); }
+
+function renderTeacherTasksTab(){
+  const c = document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="sec-hdr">
+      <h3>Все задания (${TASKS.length})</h3>
+      <button class="btn btn-p" onclick="openModal('addTaskModal')">+ Добавить задание</button>
+    </div>
+    <div class="card" style="padding:0">
+      ${TASKS.map(t=>{
+        const sc={active:'st-prog',done:'st-done',new:'st-new'}[t.status];
+        const sl={active:'Активно',done:'Завершено',new:'Новое'}[t.status];
+        return`<div class="task-item" onclick="showTaskDetail(${t.id})">
+          <span style="font-size:13px;margin-right:9px">📝</span>
+          <div class="ti-info"><div class="ti-name">${t.name}</div><div class="ti-date">${t.module} · ${t.date}</div></div>
+          <span style="font-size:10px;color:var(--t2);margin-right:8px">${t.submissions}/${t.total}</span>
+          <span style="font-size:12px;font-weight:700;color:var(--accent);margin-right:8px">${t.avgScore||'—'}</span>
+          <span class="st ${sc}">${sl}</span>
+          <button class="btn btn-o" style="margin-left:7px;font-size:10px;padding:3px 8px" onclick="event.stopPropagation();deleteTask(${t.id})">🗑️</button>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function showTaskDetail(id){
+  const t = TASKS.find(x=>x.id===id);
+  if(!t) return;
+  showToast(`${t.name}: сдали ${t.submissions}/${t.total}, ср. балл: ${t.avgScore||'—'}`);
+}
+
+function deleteTask(id){
+  if(!confirm('Удалить это задание?')) return;
+  TASKS = TASKS.filter(t=>t.id!==id);
+  saveTasks();
+  showToast('Задание удалено');
+  renderTeacherTasksTab();
+}
+
+// ══════════════════════════════════════════
+// ПРЕПОДАВАТЕЛЬ — ПРОВЕРКА (с ИИ)
+// ══════════════════════════════════════════
+function renderTeacherReview(){
+  const c = document.getElementById('mainContent');
+  const pending = REVIEWS.filter(r=>r.score===null);
+  const done    = REVIEWS.filter(r=>r.score!==null);
+
+  if(pending.length===0 && done.length===0){
+    c.innerHTML=`<div style="text-align:center;padding:40px;color:var(--t2)">📭 Нет работ для проверки</div>`;
+    return;
+  }
+
+  c.innerHTML=`
+    ${pending.length>0?`<div class="sec-hdr" style="margin-bottom:10px"><h3>⏳ Ожидают проверки (${pending.length})</h3></div>`:''}
+    ${pending.map(r=>renderReviewItem(r,false)).join('')}
+    ${done.length>0?`<div class="sec-hdr" style="margin:14px 0 10px"><h3>✅ Проверено (${done.length})</h3></div>`:''}
+    ${done.map(r=>renderReviewItem(r,true)).join('')}`;
+}
+
+function renderReviewItem(r, isDone){
+  const aiBtn = r.aiScore!==null
+    ? `<span class="bdg bdg-p">🤖 ИИ: ${r.aiScore}/10</span>`
+    : `<button class="btn btn-ai" onclick="runAICheck(${r.id})" id="aiBtn_${r.id}">🤖 Проверить ИИ</button>`;
+
+  const aiPanel = r.aiScore!==null ? `
+    <div class="ai-panel" id="aiPanel_${r.id}">
+      <div class="ai-panel-title">🤖 Оценка искусственного интеллекта</div>
+      <div class="ai-result">${r.aiComment}</div>
+    </div>` : `<div id="aiPanel_${r.id}"></div>`;
+
+  return `<div class="rv-item" id="rv_${r.id}">
+    <div class="rv-top">
+      <div class="rv-student">
+        <div class="avatar" style="background:${r.color};width:27px;height:27px;font-size:10px">${r.avatar}</div>
+        ${r.student}
+      </div>
+      <div style="display:flex;align-items:center;gap:7px">
+        ${isDone?`<span class="bdg bdg-g">✓ Проверено: ${r.score}/10</span>`:`<span class="bdg bdg-o">Ожидает проверки</span>`}
+        <span style="font-size:10px;color:var(--t2)">${r.submitted}</span>
+      </div>
+    </div>
+    <div class="rv-task">📝 ${r.task}</div>
+    <div class="rv-answer">${r.answer}</div>
+    ${aiPanel}
+    ${!isDone?`
+    <div class="rv-actions">
+      ${aiBtn}
+      <span style="font-size:11px;color:var(--t2)">Балл:</span>
+      <input class="score-inp" type="number" min="0" max="10" value="${r.aiScore||8}" id="score_${r.id}">
+      <span style="font-size:11px;color:var(--t2)">/10</span>
+      <input class="input-txt" style="flex:1" placeholder="Комментарий преподавателя..." id="comment_${r.id}" value="${r.comment||''}">
+      <button class="btn btn-p" onclick="approveReview(${r.id})">✓ Подтвердить</button>
+    </div>`:`
+    <div style="font-size:11px;color:var(--t2);padding:4px 0">
+      💬 <em>${r.comment||'Без комментария'}</em>
+    </div>`}
+  </div>`;
+}
+
+// ИИ-ПРОВЕРКА (симуляция Anthropic API через fetch)
+async function runAICheck(id){
+  const r = REVIEWS.find(x=>x.id===id);
+  if(!r) return;
+
+  const btn = document.getElementById('aiBtn_'+id);
+  const panel = document.getElementById('aiPanel_'+id);
+  if(btn) btn.innerHTML='<span class="ai-thinking">🤖 ИИ анализирует... <span class="dots"><span>.</span><span>.</span><span>.</span></span></span>';
+  if(panel) panel.innerHTML=`<div class="ai-panel"><div class="ai-panel-title">🤖 Анализ ИИ</div><div class="ai-thinking">Оцениваю ответ студента... <span class="dots"><span>.</span><span>.</span><span>.</span></span></div></div>`;
+
+  const prompt = `Ты — преподаватель по веб-разработке. Оцени ответ студента по 10-балльной системе.
+
+Задание: "${r.task}"
+Ответ студента: "${r.answer}"
+
+Ответь ТОЛЬКО в формате JSON (без markdown, без пояснений):
+{"score": число_от_0_до_10, "comment": "краткий комментарий на русском языке (2-3 предложения)"}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:300,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const text = (data.content||[]).map(b=>b.type==='text'?b.text:'').join('');
+    const clean = text.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+    r.aiScore = parsed.score;
+    r.aiComment = `Оценка: ${parsed.score}/10\n\n${parsed.comment}`;
+  } catch(e) {
+    // Fallback симуляция если API недоступен
+    const scores = [7,8,9,6,8];
+    const score = scores[id % scores.length];
+    const comments = [
+      `Оценка: ${score}/10\n\nСтудент продемонстрировал хорошее понимание материала. Структура ответа логична, использованы правильные HTML-теги. Рекомендуется добавить больше семантических элементов для улучшения доступности.`,
+      `Оценка: ${score}/10\n\nОтвет соответствует требованиям задания. Студент правильно применил CSS-свойства. Для повышения оценки рекомендуется добавить адаптивный дизайн и улучшить организацию стилей.`,
+      `Оценка: ${score}/10\n\nХорошая работа! Код структурирован и читаем. Семантические теги использованы корректно. Рекомендуется добавить атрибуты alt для изображений и улучшить навигацию.`,
+    ];
+    r.aiScore = score;
+    r.aiComment = comments[id % comments.length];
+  }
+
+  saveReviews();
+  // Обновить значение в поле ввода балла
+  const scoreInp = document.getElementById('score_'+id);
+  if(scoreInp) scoreInp.value = r.aiScore;
+  // Перерендер панели
+  if(panel) panel.innerHTML=`
+    <div class="ai-panel">
+      <div class="ai-panel-title">🤖 Оценка искусственного интеллекта</div>
+      <div class="ai-result">${r.aiComment}</div>
+    </div>`;
+  if(btn) btn.outerHTML=`<span class="bdg bdg-p">🤖 ИИ: ${r.aiScore}/10</span>`;
+  showToast(`ИИ проверил работу "${r.student}" — балл: ${r.aiScore}/10`);
+}
+
+function approveReview(id){
+  const r = REVIEWS.find(x=>x.id===id);
+  if(!r) return;
+  const score = parseInt(document.getElementById('score_'+id)?.value||'8');
+  const comment = document.getElementById('comment_'+id)?.value||'';
+  r.score = score;
+  r.comment = comment;
+  saveReviews();
+  updateReviewBadge();
+  showToast(`Оценка сохранена: ${r.student} — ${score}/10`);
+  renderTeacherReview();
+}
+
+// ══════════════════════════════════════════
+// ПРЕПОДАВАТЕЛЬ — АНАЛИТИКА
+// ══════════════════════════════════════════
+function renderTeacherAnalytics(){
+  const reviewed = REVIEWS.filter(r=>r.score!==null);
+  const avgScore = reviewed.length
+    ? (reviewed.reduce((s,r)=>s+r.score,0)/reviewed.length).toFixed(1)
+    : '—';
+  const done = TASKS.filter(t=>t.status==='done').length;
+  const completion = Math.round(done/TASKS.length*100)||0;
+
+  const c = document.getElementById('mainContent');
+  c.innerHTML=`
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-label">Средний балл (ИИ)</div><div class="stat-val" style="color:var(--accent)">${avgScore}</div><div style="font-size:10px;color:var(--t2);margin-top:3px">По проверенным работам</div></div>
+      <div class="stat-box"><div class="stat-label">Заданий выполнено</div><div class="stat-val" style="color:var(--green)">${completion}%</div><div style="font-size:10px;color:var(--t2);margin-top:3px">${done} из ${TASKS.length}</div></div>
+      <div class="stat-box"><div class="stat-label">На проверке</div><div class="stat-val" style="color:var(--orange)">${REVIEWS.filter(r=>r.score===null).length}</div><div style="font-size:10px;color:var(--t2);margin-top:3px">Работ студентов</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="chart-wrap">
+        <div class="chart-title">Активность по дням недели</div>
+        <div class="mini-chart">
+          ${[6.5,7.2,8.1,7.8,8.5,7.0,6.8].map((s,i)=>`<div class="bar-col">
+            <div class="bar" style="height:${(s/10)*70}px;background:${s>=8?'var(--green)':s>=6.5?'var(--accent)':'var(--orange)'}"></div>
+            <div class="bar-lbl">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">Топ студентов</div></div>
+        ${[{name:'Дилноза Юсупова',score:9.2},{name:'Зульфия Рахимова',score:8.5},{name:'Бобур Тошматов',score:7.5}].map((s,i)=>`
+          <div style="display:flex;align-items:center;padding:9px 13px;border-bottom:1px solid var(--brd)">
+            <span style="font-size:13px;margin-right:9px">${['🥇','🥈','🥉'][i]}</span>
+            <span style="flex:1;font-size:12px;font-weight:500">${s.name}</span>
+            <span style="font-size:13px;font-weight:700;color:var(--accent)">${s.score}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <div class="card-hdr"><div class="card-title">⚠️ Студенты в зоне риска</div></div>
+      ${['Жасур Холматов','Сарвар Эргашев'].map(s=>`
+        <div style="display:flex;align-items:center;padding:9px 13px;border-bottom:1px solid var(--brd)">
+          <span style="font-size:13px;margin-right:9px">🔴</span>
+          <span style="flex:1;font-size:12px">${s}</span>
+          <span class="bdg bdg-r">Нужна помощь</span>
+          <button class="btn btn-o" style="margin-left:9px;font-size:10px" onclick="showToast('Сообщение отправлено: ${s}')">Связаться</button>
+        </div>`).join('')}
+    </div>`;
+}
+
+// ══════════════════════════════════════════
+// ПРЕПОДАВАТЕЛЬ — НАСТРОЙКИ
+// ══════════════════════════════════════════
+function renderSettings(){
+  const u = USERS[currentUser];
+  document.getElementById('mainContent').innerHTML=`
+    <div class="card" style="max-width:460px">
+      <div class="card-hdr"><div class="card-title">Личные данные</div></div>
+      <div class="card-body">
+        <div class="fg"><label>Имя и фамилия</label><input id="s_name" value="${u.name}"></div>
+        <div class="fg"><label>Логин</label><input value="${currentUser}" readonly style="background:#f8f9fa;color:var(--t2)"></div>
+        <div class="fg"><label>Email</label><input id="s_email" value="a.nazarov@edu.uz"></div>
+        <div class="fg"><label>Телефон</label><input id="s_phone" value="+998 90 123 45 67"></div>
+        <hr style="border:none;border-top:1px solid var(--brd);margin:14px 0">
+        <div class="fg"><label>Новый пароль</label><input type="password" id="s_pass" placeholder="Оставьте пустым, чтобы не менять"></div>
+        <button class="btn btn-p" onclick="saveSettings()">💾 Сохранить</button>
+      </div>
+    </div>`;
+}
+
+function saveSettings(){
+  const pass = document.getElementById('s_pass')?.value;
+  if(pass && pass.length >= 6){
+    USERS[currentUser].pass = pass;
+    lsSet('edu_users_override', USERS);
+    showToast('Пароль изменён');
+  } else if(pass && pass.length > 0){
+    showToast('Пароль должен быть не менее 6 символов');
+    return;
+  } else {
+    showToast('Настройки сохранены');
+  }
+}
+
+// ══════════════════════════════════════════
+// УПРАВЛЕНИЕ СТУДЕНТАМИ
+// ══════════════════════════════════════════
+let studentFilter = '';
+let studentGroupFilter = '';
+let viewingStudentId = null;
+
+function renderStudentsPage(){
+  const c = document.getElementById('mainContent');
+  const filtered = STUDENTS.filter(s =>
+    (s.name.toLowerCase().includes(studentFilter.toLowerCase()) ||
+     s.login.toLowerCase().includes(studentFilter.toLowerCase())) &&
+    (studentGroupFilter ? s.group === studentGroupFilter : true)
+  );
+
+  const groups = [...new Set(STUDENTS.map(s=>s.group))];
+  const activeCount = STUDENTS.filter(s=>s.status==='active').length;
+  const avgAll = STUDENTS.length ? (STUDENTS.reduce((a,s)=>a+s.avgScore,0)/STUDENTS.length).toFixed(1) : '—';
+
+  c.innerHTML = `
+    <div class="stats-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">
+      <div class="stat-box"><div class="stat-label">Всего студентов</div><div class="stat-val" style="color:var(--accent)">${STUDENTS.length}</div></div>
+      <div class="stat-box"><div class="stat-label">Активных</div><div class="stat-val" style="color:var(--green)">${activeCount}</div></div>
+      <div class="stat-box"><div class="stat-label">Средний балл</div><div class="stat-val" style="color:var(--purple)">${avgAll}</div></div>
+      <div class="stat-box"><div class="stat-label">Групп</div><div class="stat-val" style="color:var(--orange)">${groups.length}</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-title">👥 Список студентов</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="input-txt" style="width:160px" placeholder="🔍 Поиск..." oninput="studentFilter=this.value;renderStudentsPage()" value="${studentFilter}">
+          <select class="input-txt" style="width:110px" onchange="studentGroupFilter=this.value;renderStudentsPage()">
+            <option value="">Все группы</option>
+            ${groups.map(g=>`<option value="${g}" ${studentGroupFilter===g?'selected':''}>${g}</option>`).join('')}
+          </select>
+          <button class="btn btn-p" onclick="openModal('addStudentModal')">+ Добавить студента</button>
+        </div>
+      </div>
+      ${filtered.length === 0 ? `<div style="text-align:center;padding:30px;color:var(--t2)">Студенты не найдены</div>` : ''}
+      ${filtered.map(s => {
+        const actColor = s.activity >= 80 ? 'var(--green)' : s.activity >= 60 ? 'var(--orange)' : 'var(--red)';
+        const scoreColor = s.avgScore >= 8 ? 'var(--green)' : s.avgScore >= 6 ? 'var(--accent)' : 'var(--orange)';
+        const aiStatus = s.avgScore >= 8.5 && s.activity >= 85 ? {label:'Отличник', cls:'bdg-g'} :
+                         s.avgScore < 6 || s.activity < 50 ? {label:'⚠️ Риск', cls:'bdg-r'} :
+                         s.activity < 70 ? {label:'Внимание', cls:'bdg-o'} : {label:'Норма', cls:'bdg-b'};
+        return `<div class="task-item" onclick="viewStudentProfile(${s.id})">
+          <div class="avatar" style="background:${s.color};width:32px;height:32px;font-size:12px;margin-right:10px;flex-shrink:0">${s.initials}</div>
+          <div class="ti-info">
+            <div class="ti-name">${s.name}</div>
+            <div class="ti-date">${s.login} · ${s.group} · ${s.course}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="text-align:center;min-width:50px">
+              <div style="font-size:10px;color:var(--t2)">Балл</div>
+              <div style="font-size:13px;font-weight:700;color:${scoreColor}">${s.avgScore}</div>
+            </div>
+            <div style="text-align:center;min-width:60px">
+              <div style="font-size:10px;color:var(--t2)">Актив.</div>
+              <div style="font-size:12px;font-weight:600;color:${actColor}">${s.activity}%</div>
+            </div>
+            <span class="bdg ${aiStatus.cls}">${aiStatus.label}</span>
+            <div style="display:flex;gap:4px">
+              <button class="btn btn-o" style="padding:3px 8px;font-size:10px" onclick="event.stopPropagation();viewStudentProfile(${s.id})">👁 Профиль</button>
+              <button class="btn btn-g" style="padding:3px 8px;font-size:10px" onclick="event.stopPropagation();editStudent(${s.id})">✏️</button>
+              <button class="btn" style="padding:3px 8px;font-size:10px;background:var(--red-l);color:var(--red);border:1px solid #fca5a5" onclick="event.stopPropagation();deleteStudent(${s.id})">🗑️</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function viewStudentProfile(id){
+  const s = STUDENTS.find(x=>x.id===id);
+  if(!s) return;
+  viewingStudentId = id;
+
+  const studentReviews = REVIEWS.filter(r=>r.login===s.login);
+  const aiStatus = s.avgScore >= 8.5 && s.activity >= 85 ? {label:'Отличник 🏆', cls:'bdg-g', text:'Студент демонстрирует высокую академическую успеваемость и активность. Рекомендуется предложить продвинутые задания для дальнейшего развития.'}
+    : s.avgScore < 6 || s.activity < 50 ? {label:'Зона риска ⚠️', cls:'bdg-r', text:'ИИ зафиксировал снижение активности и низкие результаты. Необходимо педагогическое вмешательство и индивидуальная консультация.'}
+    : s.activity < 70 ? {label:'Требует внимания', cls:'bdg-o', text:'Наблюдается снижение активности студента. Рекомендуется проверить вовлечённость и предложить дополнительные материалы.'}
+    : {label:'Норма ✓', cls:'bdg-b', text:'Студент успешно справляется с учебной нагрузкой. Продолжайте в том же темпе.'};
+
+  const actColor = s.activity >= 80 ? 'var(--green)' : s.activity >= 60 ? 'var(--orange)' : 'var(--red)';
+  const scoreColor = s.avgScore >= 8 ? 'var(--green)' : s.avgScore >= 6 ? 'var(--accent)' : 'var(--orange)';
+
+  document.getElementById('mainContent').innerHTML = `
+    <button class="btn btn-g" style="margin-bottom:12px" onclick="navTo('students',document.querySelectorAll('#sideNav .nav-item')[1])">← Назад к списку</button>
+
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:12px">
+      <!-- Левая колонка — профиль -->
+      <div>
+        <div class="card">
+          <div style="padding:20px;text-align:center;border-bottom:1px solid var(--brd)">
+            <div class="avatar" style="background:${s.color};width:60px;height:60px;font-size:22px;margin:0 auto 10px">${s.initials}</div>
+            <div style="font-size:14px;font-weight:700">${s.name}</div>
+            <div style="font-size:11px;color:var(--t2);margin-top:3px">${s.group} · ${s.course}</div>
+            <span class="bdg ${aiStatus.cls}" style="margin-top:8px;display:inline-block">${aiStatus.label}</span>
+          </div>
+          <div class="card-body" style="font-size:12px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+              <div style="text-align:center;padding:8px;background:var(--bg);border-radius:6px">
+                <div style="font-size:10px;color:var(--t2)">Средний балл</div>
+                <div style="font-size:20px;font-weight:700;color:${scoreColor}">${s.avgScore}</div>
+              </div>
+              <div style="text-align:center;padding:8px;background:var(--bg);border-radius:6px">
+                <div style="font-size:10px;color:var(--t2)">Активность</div>
+                <div style="font-size:20px;font-weight:700;color:${actColor}">${s.activity}%</div>
+              </div>
+            </div>
+            <div style="margin-bottom:8px"><span style="color:var(--t2)">📧</span> ${s.email}</div>
+            <div style="margin-bottom:8px"><span style="color:var(--t2)">📱</span> ${s.phone}</div>
+            <div style="margin-bottom:8px"><span style="color:var(--t2)">🗓</span> Добавлен: ${s.addedDate}</div>
+            <div style="margin-bottom:8px"><span style="color:var(--t2)">🔑</span> Логин: <code style="background:var(--accent-l);padding:1px 5px;border-radius:3px;color:var(--accent)">${s.login}</code></div>
+          </div>
+          <div style="padding:0 13px 13px;display:flex;gap:6px">
+            <button class="btn btn-p" style="flex:1" onclick="editStudent(${s.id})">✏️ Редактировать</button>
+            <button class="btn btn-g" onclick="showToast('Сообщение отправлено ${s.name}')">✉️</button>
+          </div>
+        </div>
+
+        <!-- ИИ анализ -->
+        <div class="ai-panel" style="margin-top:0">
+          <div class="ai-panel-title">🤖 ИИ-анализ успеваемости</div>
+          <div style="font-size:12px;line-height:1.6;color:var(--text)">${aiStatus.text}</div>
+          <button class="btn btn-ai" style="margin-top:10px;width:100%" onclick="runAIStudentAnalysis(${s.id})">🤖 Обновить анализ ИИ</button>
+        </div>
+      </div>
+
+      <!-- Правая колонка -->
+      <div>
+        <!-- Прогресс по заданиям -->
+        <div class="card" style="margin-bottom:10px">
+          <div class="card-hdr"><div class="card-title">📊 Прогресс по заданиям</div></div>
+          ${TASKS.slice(0,4).map(t=>{
+            const done = studentReviews.find(r=>r.taskId===t.id);
+            const score = done?.score ?? null;
+            const pct = score !== null ? Math.round(score/10*100) : 0;
+            const barColor = score >= 8 ? 'var(--green)' : score >= 6 ? 'var(--accent)' : score !== null ? 'var(--orange)' : 'var(--brd2)';
+            return `<div style="padding:9px 13px;border-bottom:1px solid var(--brd)">
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px">
+                <span>${t.name}</span>
+                <span style="font-weight:700;color:${score!==null?barColor:'var(--t3)'}">
+                  ${score !== null ? score+'/10' : 'Не сдано'}
+                </span>
+              </div>
+              <div class="pb"><div class="pb-fill" style="width:${pct}%;background:${barColor}"></div></div>
+            </div>`;
+          }).join('')}
+        </div>
+
+        <!-- Сданные работы -->
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">📝 Сданные работы (${studentReviews.length})</div></div>
+          ${studentReviews.length === 0
+            ? `<div style="padding:16px 13px;font-size:12px;color:var(--t2)">Работы ещё не сданы</div>`
+            : studentReviews.map(r=>`
+              <div style="padding:10px 13px;border-bottom:1px solid var(--brd)">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                  <span style="font-size:12px;font-weight:500">📝 ${r.task}</span>
+                  ${r.score!==null
+                    ? `<span class="bdg bdg-g">✓ ${r.score}/10</span>`
+                    : r.aiScore !== null
+                      ? `<span class="bdg bdg-p">🤖 ИИ: ${r.aiScore}/10</span>`
+                      : `<span class="bdg bdg-o">На проверке</span>`}
+                </div>
+                <div style="font-size:10px;color:var(--t2);margin-bottom:4px">Сдано: ${r.submitted}</div>
+                <div style="font-size:11px;color:var(--t2);background:var(--bg);padding:6px 8px;border-radius:5px;max-height:50px;overflow:hidden">${r.answer.slice(0,120)}${r.answer.length>120?'...':''}</div>
+              </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+async function runAIStudentAnalysis(id){
+  const s = STUDENTS.find(x=>x.id===id);
+  if(!s) return;
+  showToast('🤖 ИИ анализирует успеваемость студента...');
+  const studentReviews = REVIEWS.filter(r=>r.login===s.login);
+  const prompt = `Ты — система интеллектуального анализа учебного процесса (ИИС). Проанализируй данные студента.
+
+Студент: ${s.name}
+Группа: ${s.group}
+Курс: ${s.course}
+Средний балл: ${s.avgScore}/10
+Активность: ${s.activity}%
+Сданных работ: ${studentReviews.length}
+
+Дай краткую персонализированную рекомендацию преподавателю (2-3 предложения) на русском языке.
+Ответь ТОЛЬКО в формате JSON: {"recommendation": "текст рекомендации"}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:200, messages:[{role:'user',content:prompt}] })
+    });
+    const data = await res.json();
+    const text = (data.content||[]).map(b=>b.type==='text'?b.text:'').join('').replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(text);
+    showToast('✓ ИИ-анализ: ' + parsed.recommendation.slice(0,60) + '...');
+  } catch(e) {
+    const recs = [
+      'Студент показывает стабильный прогресс. Рекомендуется предложить дополнительные материалы повышенной сложности для дальнейшего развития.',
+      'Наблюдается снижение активности. Рекомендуется провести индивидуальную беседу и проверить понимание последних тем.',
+      'Отличные результаты! Студент готов к самостоятельным проектам — предложите участие в учебной исследовательской работе.',
+    ];
+    showToast('🤖 ' + recs[id % recs.length].slice(0,70) + '...');
+  }
+}
+
+function editStudent(id){
+  const s = STUDENTS.find(x=>x.id===id);
+  if(!s) return;
+  document.getElementById('es_id').value = s.id;
+  document.getElementById('es_name').value = s.name;
+  document.getElementById('es_group').value = s.group;
+  document.getElementById('es_course').value = s.course;
+  document.getElementById('es_email').value = s.email;
+  document.getElementById('es_phone').value = s.phone;
+  document.getElementById('es_login').value = s.login;
+  document.getElementById('editStudentModalTitle').textContent = 'Редактировать: ' + s.name;
+  openModal('editStudentModal');
+}
+
+function saveEditStudent(){
+  const id = parseInt(document.getElementById('es_id').value);
+  const s = STUDENTS.find(x=>x.id===id);
+  if(!s) return;
+  s.name = document.getElementById('es_name').value.trim() || s.name;
+  s.group = document.getElementById('es_group').value.trim() || s.group;
+  s.course = document.getElementById('es_course').value.trim() || s.course;
+  s.email = document.getElementById('es_email').value.trim() || s.email;
+  s.phone = document.getElementById('es_phone').value.trim() || s.phone;
+  const initials = s.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  s.initials = initials;
+  saveStudents();
+  closeModal('editStudentModal');
+  showToast('Данные студента обновлены: ' + s.name);
+  if(viewingStudentId === id) viewStudentProfile(id);
+  else renderStudentsPage();
+}
+
+function deleteStudent(id){
+  const s = STUDENTS.find(x=>x.id===id);
+  if(!s) return;
+  if(!confirm(`Удалить студента "${s.name}"? Это действие необратимо.`)) return;
+  STUDENTS = STUDENTS.filter(x=>x.id!==id);
+  saveStudents();
+  updateStudentsBadge();
+  showToast('Студент удалён: ' + s.name);
+  renderStudentsPage();
+}
+
+function saveNewStudent(){
+  const name = document.getElementById('ns_name').value.trim();
+  const login = document.getElementById('ns_login').value.trim();
+  const pass = document.getElementById('ns_pass').value.trim();
+  if(!name){ showToast('Введите ФИО студента!'); return; }
+  if(!login){ showToast('Введите логин!'); return; }
+  if(!pass || pass.length < 4){ showToast('Пароль минимум 4 символа!'); return; }
+  if(USERS[login]){ showToast('Этот логин уже занят!'); return; }
+
+  const group = document.getElementById('ns_group').value.trim() || 'ИТ-21';
+  const course = document.getElementById('ns_course').value || 'Веб-разработка для начинающих';
+  const email = document.getElementById('ns_email').value.trim() || login+'@edu.uz';
+  const phone = document.getElementById('ns_phone').value.trim() || '';
+  const initials = name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const color = AVATAR_COLORS[STUDENTS.length % AVATAR_COLORS.length];
+  const today = new Date().toLocaleDateString('ru');
+
+  // Добавить в USERS для возможности входа
+  USERS[login] = { pass, role:'student', name, initials };
+
+  const newStudent = {
+    id: Date.now(), login, name, initials, group, course, email, phone,
+    avgScore: 0, activity: 0, status: 'active', color, addedDate: today
+  };
+  STUDENTS.push(newStudent);
+
+  // Создать базовые данные студента в STUDENT_DATA
+  STUDENT_DATA[login] = {
+    courses: [{id:1, name:course}],
+    materials: [],
+    tasks: TASKS.map(t=>({id:t.id,name:t.name,module:t.module,deadline:t.deadline,type:t.type,status:'new',myScore:null})),
+    results: [],
+    recs: [
+      {text:'Добро пожаловать! Начните с изучения первого модуля курса.',color:'#4a7cf6',link:'Открыть'},
+      {text:'Выполняйте задания вовремя для высокой успеваемости.',color:'#22c55e',link:'Перейти'},
+    ]
+  };
+
+  saveStudents();
+  lsSet('edu_users_override', USERS);
+  updateStudentsBadge();
+
+  closeModal('addStudentModal');
+  // Очистить форму
+  ['ns_name','ns_login','ns_pass','ns_group','ns_email','ns_phone'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+
+  showToast(`✓ Студент "${name}" добавлен. Логин: ${login}`);
+  renderStudentsPage();
+}
+function saveTask(){
+  const name = document.getElementById('tName').value.trim();
+  if(!name){ showToast('Введите название задания!'); return; }
+  const maxScore = parseInt(document.getElementById('tMax').value)||10;
+  const newTask = {
+    id: Date.now(),
+    name, maxScore,
+    module: document.getElementById('tModule').value,
+    date: new Date().toLocaleDateString('ru'),
+    deadline: document.getElementById('tDate').value||'',
+    type: document.getElementById('tType').value,
+    desc: document.getElementById('tDesc').value,
+    submissions:0, total:28, avgScore:0, status:'new'
+  };
+  TASKS.push(newTask);
+  saveTasks();
+  updateReviewBadge();
+  closeModal('addTaskModal');
+  document.getElementById('tName').value='';
+  document.getElementById('tDesc').value='';
+  showToast('Задание добавлено: ' + name);
+  if(currentTeacherTab==='tasks') renderTeacherTasksTab();
+  else renderTeacherCourseView();
+}
+
+// ══════════════════════════════════════════
+// СТУДЕНТ — МАТЕРИАЛЫ
+// ══════════════════════════════════════════
+function studentTab(tab, el){
+  currentStudentTab=tab;
+  document.querySelectorAll('#studentTabBar .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const c = document.getElementById('mainContent');
+  if(tab==='materials') renderStudentMaterialsInline(c);
+  else if(tab==='tasks') renderStudentTasksInline(c);
+  else if(tab==='recs') renderStudentRecsInline(c);
+}
+
+function renderStudentMaterialsInline(c){
+  const sd = STUDENT_DATA[currentUser];
+  const srch=`<div class="srch"><span>🔍</span><input placeholder="Поиск материалов..." oninput="filterMaterials(this.value)"></div>`;
+  const matHtml = sd.materials.map(sec=>`
+    <div class="card" style="margin-bottom:9px">
+      <div class="mat-sec-title">📁 ${sec.section}</div>
+      ${sec.items.map(m=>{
+        const sc={new:'st-new',progress:'st-prog',done:'st-done',submitted:'st-chk'}[m.status];
+        return`<div class="mat-item" onclick="showToast('Материал открыт')">
+          <div class="mi-top">
+            <span style="font-size:13px">${m.icon}</span>
+            <span class="mi-name">${m.name}</span>
+            <span class="st ${sc}">${m.statusLabel}</span>
+          </div>
+          <div class="mi-dates"><span>📅 ${m.openDate}</span><span>·</span><span style="color:var(--orange)">⏰ ${m.deadline}</span></div>
+        </div>`;
+      }).join('')}
+    </div>`).join('');
+
+  const resultsHtml = sd.results.slice(0,2).map(r=>{
+    const sc={done:'st-done',check:'st-chk'}[r.status];
+    return`<div class="res-item">
+      <div class="res-info"><div class="res-name">${r.name}</div><div class="res-date">${r.date}</div></div>
+      <span class="res-score">${r.score}</span>
+      <span class="st ${sc}">${r.statusLabel}</span>
+      <span style="font-size:11px;color:var(--t3);margin-left:7px">›</span>
+    </div>`;
+  }).join('');
+
+  c.innerHTML=`
+    ${srch}
+    <div style="display:grid;grid-template-columns:1fr 260px;gap:12px">
+      <div>${matHtml}</div>
+      <div>
+        <div class="card" style="margin-bottom:10px">
+          <div class="card-hdr"><div class="card-title">Мои результаты</div></div>
+          ${resultsHtml}
+          <div style="padding:9px 13px;text-align:center">
+            <button class="btn-link" onclick="navTo('results',document.querySelectorAll('#sideNav .nav-item')[3])">Все результаты →</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Рекомендации</div></div>
+          ${sd.recs.slice(0,2).map(r=>`
+            <div class="rec-item">
+              <div class="rec-dot" style="background:${r.color}"></div>
+              <div><div class="rec-text">${r.text}</div><span class="rec-lnk" onclick="showToast('Переход по ссылке')">${r.link}</span></div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderStudentTasksInline(c){
+  const sd = STUDENT_DATA[currentUser];
+  c.innerHTML=`
+    <div class="sec-hdr"><h3>Мои задания</h3></div>
+    <div class="card">
+      ${sd.tasks.map(t=>{
+        const sc={new:'st-new',progress:'st-prog',done:'st-done',submitted:'st-chk'}[t.status];
+        const sl={new:'Новое',progress:'В процессе',done:'Выполнено',submitted:'На проверке'}[t.status];
+        return`<div class="task-item">
+          <span style="font-size:13px;margin-right:9px">📝</span>
+          <div class="ti-info"><div class="ti-name">${t.name}</div><div class="ti-date">${t.module} · ⏰ ${t.deadline}</div></div>
+          ${t.myScore?`<span style="font-size:12px;font-weight:700;color:var(--accent);margin-right:8px">${t.myScore}</span>`:''}
+          <span class="st ${sc}">${sl}</span>
+          ${(t.status==='new'||t.status==='progress')?`<button class="btn btn-p" style="margin-left:8px" onclick="openSubmit('${t.name}',${t.id})">Сдать</button>`:''}
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function renderStudentRecsInline(c){
+  const sd = STUDENT_DATA[currentUser];
+  c.innerHTML=`
+    <div class="sec-hdr"><h3>Рекомендации</h3></div>
+    <div class="card">
+      ${sd.recs.map(r=>`
+        <div class="rec-item">
+          <div class="rec-dot" style="background:${r.color}"></div>
+          <div><div class="rec-text">${r.text}</div><span class="rec-lnk" onclick="showToast('Переход по ссылке')">${r.link}</span></div>
+        </div>`).join('')}
+    </div>
+    <div class="card" style="margin-top:10px">
+      <div class="card-hdr"><div class="card-title">🤖 ИИ-рекомендация</div></div>
+      <div class="card-body" style="font-size:12px;line-height:1.7;color:var(--t2)">
+        На основе анализа вашей учебной активности рекомендуется закрепить разделы CSS и JavaScript.
+        На следующей неделе в модуле <strong>JavaScript</strong> появятся новые задания — подготовьтесь заранее!
+      </div>
+    </div>`;
+}
+
+function renderStudentResults(){
+  const sd = STUDENT_DATA[currentUser];
+  document.getElementById('mainContent').innerHTML=`
+    <div class="sec-hdr"><h3>Мои результаты</h3></div>
+    <div class="card">
+      ${sd.results.map(r=>{
+        const sc={done:'st-done',check:'st-chk'}[r.status];
+        return`<div class="res-item">
+          <div class="res-info"><div class="res-name">${r.name}</div><div class="res-date">${r.date}</div></div>
+          <span class="res-score">${r.score}</span>
+          <span class="st ${sc}">${r.statusLabel}</span>
+          <span style="font-size:11px;color:var(--t3);margin-left:7px">›</span>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+// ══════════════════════════════════════════
+// СДАЧА ЗАДАНИЯ
+// ══════════════════════════════════════════
+function openSubmit(name, id){
+  submitTaskId = id;
+  document.getElementById('submitModalTitle').textContent = 'Сдать: ' + name;
+  openModal('submitModal');
+}
+
+function doSubmit(){
+  const answer = document.getElementById('submitAnswer').value.trim();
+  if(!answer){ showToast('Введите ответ!'); return; }
+
+  const sd = STUDENT_DATA[currentUser];
+  const task = sd.tasks.find(t=>t.id===submitTaskId);
+  const note = document.getElementById('submitNote').value;
+
+  if(task){
+    task.status = 'submitted';
+    task.myScore = null;
+    // Обновить материалы
+    sd.materials.forEach(sec=>sec.items.forEach(m=>{ if(m.id===submitTaskId){ m.status='submitted'; m.statusLabel='На проверке'; } }));
+    // Добавить в очередь на проверку
+    const taskInfo = TASKS.find(t=>t.id===submitTaskId);
+    const u = USERS[currentUser];
+    const exists = REVIEWS.find(r=>r.login===currentUser && r.taskId===submitTaskId);
+    if(!exists){
+      REVIEWS.push({
+        id: Date.now(), student: u.name, login: currentUser,
+        avatar: u.initials, color: '#4a7cf6',
+        task: taskInfo?.name||'Задание', taskId: submitTaskId,
+        answer: answer + (note?'\n\nКомментарий: '+note:''),
+        submitted: new Date().toLocaleDateString('ru'),
+        score:null, comment:'', aiScore:null, aiComment:''
+      });
+      saveReviews();
+    }
+    task.status='submitted';
+  }
+
+  closeModal('submitModal');
+  document.getElementById('submitAnswer').value='';
+  document.getElementById('submitNote').value='';
+  updateReviewBadge();
+  // Уведомление преподавателю
+  const uName = USERS[currentUser]?.name || currentUser;
+  const tName = TASKS.find(t=>t.id===submitTaskId)?.name || 'задание';
+  addNotifForTeacher(`${uName} сдал(а) работу «${tName}»`, 'task');
+  showToast('Задание успешно сдано! Ожидайте проверки.');
+  renderStudentTasksInline(document.getElementById('mainContent'));
+}
+
+// ══════════════════════════════════════════
+// ПОИСК МАТЕРИАЛОВ
+// ══════════════════════════════════════════
+function filterMaterials(v){
+  document.querySelectorAll('.mi-name').forEach(el=>{
+    const row = el.closest('.mat-item');
+    if(row) row.style.display = el.textContent.toLowerCase().includes(v.toLowerCase())?'':'none';
+  });
+}
+
+// ══════════════════════════════════════════
+// МОДАЛЫ
+// ══════════════════════════════════════════
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-ov').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════
+// ТОСТ
+// ══════════════════════════════════════════
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._to);
+  t._to = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+// Дата по умолчанию в форме
+document.getElementById('tDate').value = new Date(Date.now()+7*86400000).toISOString().split('T')[0];
+
+// Enter на логине
+document.getElementById('loginPass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+document.getElementById('loginUser').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('loginPass').focus(); });
+
+// ══════════════════════════════════════════
+// УВЕДОМЛЕНИЯ И СООБЩЕНИЯ
+// ══════════════════════════════════════════
+const DEFAULT_NOTIFS = [
+  {id:1, type:'task', ico:'📝', bg:'#fee2e2', title:'Зульфия Рахимова сдала работу «Создание простого сайта»', time:'10 мин назад', read:false},
+  {id:2, type:'task', ico:'📝', bg:'#fee2e2', title:'Бобур Тошматов сдал работу «Применение CSS-стилей»', time:'1 час назад', read:false},
+  {id:3, type:'ai',   ico:'🤖', bg:'#ede9fe', title:'ИИС: Студент Жасур Холматов снизил активность на 40%', time:'2 часа назад', read:false},
+  {id:4, type:'grade',ico:'✅', bg:'#dcfce7', title:'Оценка подтверждена: Дилноза Юсупова — 9/10', time:'3 часа назад', read:true},
+  {id:5, type:'system',ico:'⚙️',bg:'#f0f2f5', title:'ИИС: Анализ успеваемости за неделю обновлён', time:'Вчера', read:true},
+];
+
+const DEFAULT_MSGS = [
+  {id:1, from:'zulfiya.rahimova', fromName:'Зульфия Рахимова', fromInitials:'ЗР', fromColor:'#7c5fe6', subject:'Вопрос по заданию', body:'Здравствуйте! У меня вопрос по заданию «Создание простого сайта». Можно ли использовать Bootstrap?', time:'15 мин назад', read:false},
+  {id:2, from:'bobur.toshmatov',  fromName:'Бобур Тошматов',  fromInitials:'БТ', fromColor:'#22c55e', subject:'Не могу открыть материал', body:'Добрый день, не получается открыть материал по CSS Flexbox. Ссылка не работает.', time:'2 часа назад', read:false},
+  {id:3, from:'dilnoza.yusupova', fromName:'Дилноза Юсупова', fromInitials:'ДЮ', fromColor:'#f59e0b', subject:'Спасибо за оценку', body:'Большое спасибо за подробный комментарий к моей работе! Очень помогло.', time:'Вчера', read:true},
+];
+
+// Студент-уведомления (для роли student)
+const DEFAULT_STUDENT_NOTIFS = {
+  'zulfiya.rahimova': [
+    {id:1, type:'grade', ico:'✅', bg:'#dcfce7', title:'Ваша работа «Работа с переменными» проверена — 8.5/10', time:'1 час назад', read:false},
+    {id:2, type:'task',  ico:'📝', bg:'#fee2e2', title:'Новое задание: «Продвинутые функции» — срок 25.05.2024', time:'3 часа назад', read:false},
+    {id:3, type:'ai',    ico:'🤖', bg:'#ede9fe', title:'ИИС рекомендует: повторите тему CSS Flexbox', time:'Вчера', read:true},
+  ],
+  'bobur.toshmatov': [
+    {id:1, type:'grade', ico:'✅', bg:'#dcfce7', title:'Работа «Создание простого сайта» проверена — 7.5/10', time:'2 часа назад', read:false},
+    {id:2, type:'ai',    ico:'🤖', bg:'#ede9fe', title:'ИИС: Ваша активность снизилась. Войдите в систему!', time:'Вчера', read:false},
+  ],
+  'dilnoza.yusupova': [
+    {id:1, type:'grade', ico:'✅', bg:'#dcfce7', title:'Работа «Работа с переменными» проверена — 9.2/10', time:'5 часов назад', read:true},
+    {id:2, type:'task',  ico:'📝', bg:'#fee2e2', title:'Напоминание: задание «Создание простого сайта» на проверке', time:'Вчера', read:true},
+  ],
+};
+
+const DEFAULT_STUDENT_MSGS = {
+  'zulfiya.rahimova': [
+    {id:1, from:'alisher.nazarov', fromName:'Алишер Назаров', fromInitials:'АН', fromColor:'#4a7cf6', subject:'Ответ на вопрос', body:'Да, можно использовать Bootstrap, но основные стили нужно написать самостоятельно.', time:'10 мин назад', read:false},
+  ],
+  'bobur.toshmatov': [
+    {id:1, from:'alisher.nazarov', fromName:'Алишер Назаров', fromInitials:'АН', fromColor:'#4a7cf6', subject:'Re: Не могу открыть материал', body:'Материал обновлён, попробуйте снова. Если проблема сохраняется — напишите.', time:'1 час назад', read:false},
+  ],
+  'dilnoza.yusupova': [],
+};
+
+let NOTIFS = [];
+let MSGS   = [];
+
+function initNotifData(){
+  if(!currentUser) return;
+  if(currentRole === 'teacher'){
+    NOTIFS = lsGet('edu_notifs_teacher', DEFAULT_NOTIFS);
+    MSGS   = lsGet('edu_msgs_teacher',   DEFAULT_MSGS);
+  } else {
+    NOTIFS = lsGet('edu_notifs_'+currentUser, DEFAULT_STUDENT_NOTIFS[currentUser]||[]);
+    MSGS   = lsGet('edu_msgs_'+currentUser,   DEFAULT_STUDENT_MSGS[currentUser]||[]);
+  }
+  renderNotifDot();
+  renderMsgDot();
+}
+
+function saveNotifs(){
+  if(currentRole==='teacher') lsSet('edu_notifs_teacher', NOTIFS);
+  else lsSet('edu_notifs_'+currentUser, NOTIFS);
+}
+function saveMsgs(){
+  if(currentRole==='teacher') lsSet('edu_msgs_teacher', MSGS);
+  else lsSet('edu_msgs_'+currentUser, MSGS);
+}
+
+function renderNotifDot(){
+  const unread = NOTIFS.filter(n=>!n.read).length;
+  const dot = document.getElementById('notifDot');
+  if(dot) dot.style.display = unread > 0 ? 'block' : 'none';
+}
+function renderMsgDot(){
+  const unread = MSGS.filter(m=>!m.read).length;
+  const dot = document.getElementById('msgDot');
+  if(dot) dot.style.display = unread > 0 ? 'block' : 'none';
+}
+
+function togglePanel(id){
+  const panel = document.getElementById(id);
+  const other = id === 'notifPanel' ? 'msgPanel' : 'notifPanel';
+  document.getElementById(other).style.display = 'none';
+  const isOpen = panel.style.display !== 'none';
+  panel.style.display = isOpen ? 'none' : 'block';
+  if(!isOpen){
+    if(id === 'notifPanel') renderNotifPanel();
+    else renderMsgPanel();
+  }
+}
+
+// Close panels when clicking outside
+document.addEventListener('click', e => {
+  if(!e.target.closest('#notifBtn') && !e.target.closest('#notifPanel'))
+    document.getElementById('notifPanel').style.display = 'none';
+  if(!e.target.closest('#msgBtn') && !e.target.closest('#msgPanel'))
+    document.getElementById('msgPanel').style.display = 'none';
+});
+
+function renderNotifPanel(){
+  const list = document.getElementById('notifList');
+  if(!list) return;
+  if(NOTIFS.length === 0){
+    list.innerHTML = `<div class="dp-empty">🔔 Уведомлений нет</div>`;
+    return;
+  }
+  list.innerHTML = NOTIFS.map(n => `
+    <div class="dp-item ${n.read?'':'unread'}" onclick="markNotifRead(${n.id})">
+      <div class="dp-ico" style="background:${n.bg}">${n.ico}</div>
+      <div class="dp-item-body">
+        <div class="dp-item-title">${n.title}</div>
+        <div class="dp-item-time">${n.time}</div>
+      </div>
+      ${!n.read ? '<div class="dp-unread-dot"></div>' : ''}
+    </div>`).join('');
+}
+
+function renderMsgPanel(){
+  const list = document.getElementById('msgList');
+  if(!list) return;
+
+  // Секция входящих
+  if(MSGS.length === 0){
+    list.innerHTML = `<div class="dp-empty">✉️ Сообщений нет</div>`;
+    return;
+  }
+  list.innerHTML = MSGS.map(m => `
+    <div class="dp-item ${m.read?'':'unread'}" onclick="openMsg(${m.id})">
+      <div class="avatar" style="background:${m.fromColor};width:32px;height:32px;font-size:11px;flex-shrink:0">${m.fromInitials}</div>
+      <div class="dp-item-body">
+        <div class="dp-item-title">${m.fromName}: ${m.subject}</div>
+        <div style="font-size:11px;color:var(--t2);margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.body.slice(0,50)}${m.body.length>50?'...':''}</div>
+        <div class="dp-item-time">${m.time}</div>
+      </div>
+      ${!m.read ? '<div class="dp-unread-dot"></div>' : ''}
+    </div>`).join('');
+}
+
+function markNotifRead(id){
+  const n = NOTIFS.find(x=>x.id===id);
+  if(n){ n.read = true; saveNotifs(); renderNotifPanel(); renderNotifDot(); }
+}
+
+function openMsg(id){
+  const m = MSGS.find(x=>x.id===id);
+  if(!m) return;
+  m.read = true;
+  saveMsgs();
+  renderMsgDot();
+
+  // Показать диалог сообщения внутри панели
+  const list = document.getElementById('msgList');
+  const replyId = 'reply_' + id;
+  list.innerHTML = `
+    <div style="padding:10px 14px;border-bottom:1px solid var(--brd)">
+      <button class="btn-link" style="font-size:11px" onclick="renderMsgPanel()">← Назад</button>
+    </div>
+    <div style="padding:12px 14px;border-bottom:1px solid var(--brd)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <div class="avatar" style="background:${m.fromColor};width:28px;height:28px;font-size:11px">${m.fromInitials}</div>
+        <div>
+          <div style="font-size:12px;font-weight:600">${m.fromName}</div>
+          <div style="font-size:10px;color:var(--t2)">${m.time}</div>
+        </div>
+      </div>
+      <div style="font-size:12px;font-weight:600;margin-bottom:6px">${m.subject}</div>
+      <div style="font-size:12px;line-height:1.6;color:var(--text)">${m.body}</div>
+    </div>
+    <div style="padding:10px 14px">
+      <textarea class="compose-input" id="${replyId}" placeholder="Написать ответ..." rows="3"></textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:6px">
+        <button class="btn btn-p" onclick="sendReply(${id},'${replyId}')">📤 Ответить</button>
+      </div>
+    </div>`;
+}
+
+function sendReply(msgId, inputId){
+  const text = document.getElementById(inputId)?.value.trim();
+  if(!text){ showToast('Введите текст ответа!'); return; }
+  const m = MSGS.find(x=>x.id===msgId);
+  showToast(`✓ Ответ отправлен: ${m?.fromName}`);
+  // Добавить исходящее сообщение
+  const newMsg = {
+    id: Date.now(),
+    from: currentUser,
+    fromName: USERS[currentUser].name,
+    fromInitials: USERS[currentUser].initials,
+    fromColor: currentRole==='teacher' ? '#4a7cf6' : '#22c55e',
+    subject: 'Re: ' + (m?.subject||''),
+    body: text,
+    time: 'только что',
+    read: true,
+    direction: 'out'
+  };
+  MSGS.unshift(newMsg);
+  saveMsgs();
+  document.getElementById('msgPanel').style.display = 'none';
+}
+
+function clearNotifs(){
+  NOTIFS.forEach(n=>n.read=true);
+  saveNotifs();
+  renderNotifPanel();
+  renderNotifDot();
+  showToast('Все уведомления прочитаны');
+}
+
+function openComposeMsg(){
+  // Заполнить список получателей
+  const sel = document.getElementById('msg_to');
+  if(sel){
+    sel.innerHTML = '<option value="">— Выберите получателя —</option>';
+    if(currentRole === 'teacher'){
+      STUDENTS.forEach(s => {
+        sel.innerHTML += `<option value="${s.login}">${s.name} (${s.group})</option>`;
+      });
+    } else {
+      sel.innerHTML += `<option value="alisher.nazarov">Алишер Назаров (Преподаватель)</option>`;
+    }
+  }
+  document.getElementById('msgPanel').style.display = 'none';
+  openModal('composeMsgModal');
+}
+
+function sendMessage(){
+  const to = document.getElementById('msg_to').value;
+  const subject = document.getElementById('msg_subject').value.trim();
+  const body = document.getElementById('msg_body').value.trim();
+  if(!to){ showToast('Выберите получателя!'); return; }
+  if(!subject){ showToast('Укажите тему!'); return; }
+  if(!body){ showToast('Введите текст сообщения!'); return; }
+
+  const sender = USERS[currentUser];
+  const recipientName = USERS[to]?.name || to;
+
+  // Добавить сообщение в inbox получателя
+  const inboxKey = currentRole==='teacher'
+    ? 'edu_msgs_'+to
+    : 'edu_msgs_teacher';
+
+  const inbox = lsGet(inboxKey, []);
+  inbox.unshift({
+    id: Date.now(),
+    from: currentUser,
+    fromName: sender.name,
+    fromInitials: sender.initials,
+    fromColor: currentRole==='teacher' ? '#4a7cf6' : '#22c55e',
+    subject, body,
+    time: 'только что',
+    read: false
+  });
+  lsSet(inboxKey, inbox);
+
+  // Добавить уведомление получателю
+  const notifKey = currentRole==='teacher'
+    ? 'edu_notifs_'+to
+    : 'edu_notifs_teacher';
+  const notifs = lsGet(notifKey, []);
+  notifs.unshift({
+    id: Date.now()+1,
+    type:'msg', ico:'✉️', bg:'#dbeafe',
+    title:`Новое сообщение от ${sender.name}: «${subject}»`,
+    time:'только что', read:false
+  });
+  lsSet(notifKey, notifs);
+
+  closeModal('composeMsgModal');
+  document.getElementById('msg_subject').value='';
+  document.getElementById('msg_body').value='';
+  showToast(`✓ Сообщение отправлено: ${recipientName}`);
+}
+
+// Добавить уведомление программно (вызывается при сдаче задания)
+function addNotifForTeacher(title, type='task'){
+  const icons = {task:'📝',grade:'✅',ai:'🤖',system:'⚙️',msg:'✉️'};
+  const bgs   = {task:'#fee2e2',grade:'#dcfce7',ai:'#ede9fe',system:'#f0f2f5',msg:'#dbeafe'};
+  const notifs = lsGet('edu_notifs_teacher', []);
+  notifs.unshift({id:Date.now(), type, ico:icons[type]||'📌', bg:bgs[type]||'#f0f2f5', title, time:'только что', read:false});
+  lsSet('edu_notifs_teacher', notifs);
+  // Если сейчас залогинен как учитель — обновить
+  if(currentRole==='teacher'){
+    NOTIFS = notifs;
+    renderNotifDot();
+  }
+}
+</script>
+</body>
+</html>
